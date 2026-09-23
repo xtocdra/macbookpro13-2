@@ -1,10 +1,13 @@
 # State of Linux on MacBook Pro late 2016 with Touch Bar (model 13,2) T1 Chips.
 
-- Upgrade to Linux Kernel 6.19.xx as of 9 April 2026<br>
+- Upgraded to Linux Kernel 7.2.6 as of 23 September 2026<br>
+  Nothing changed in the process and follow the instruction for Kernel 6.19.x Update
+  
+- Upgraded to Linux Kernel 6.19.xx as of 9 April 2026<br>
   See Notes: Upgrading to 6.19.xx
   
 - Status as of 3 Jan 2026.<br>
-  upgrade to Linux Kernel 6.18.xx
+  upgraded to Linux Kernel 6.18.xx
   
 - Started this information as of 15 Dec 2025<br>
   Linux Kernel 6.16.xx
@@ -38,7 +41,7 @@ The information below is with followings conditions:
 - Hibernation (still no time to experiment this feature)
 - Touch ID
 
-### Notes: For Linux Kernel 6.19
+### Notes: For Linux Kernel 6.19 and Kernel 7.x.x
 <i>For Users with Linux Kernel below 6.19, you can skip this section.</i><br>
 If you are firstimer or you are upgrading to Linux Kernel 6.19, some quirks need to be addressed.<br>
 The Linux Kernel 6.19.xx comes directly with support of T2, so there are 2 kernel moduless loaded automatically by boot process. We need to disable these 2 kernel modules by adding a configuration file on /etc/modprobe.d<br>
