@@ -102,7 +102,7 @@ Here are the solution:
 2. Add a configuration file in ```/etc/modprobe.d/brcmfmac.conf```
 ```
 options cfg80211 ieee80211_regdom=US
-options brcmfmac feature_disable=0x8200
+options brcmfmac feature_disable=0x82000
 ```
 
 3. login to your macos, check and remember your wifi MAC ADDRESS number.
