@@ -1,5 +1,8 @@
 # State of Linux on MacBook Pro late 2016 with Touch Bar (model 13,2) T1 Chips.
 
+- upgraded to Linux Kernel 7.3.8 as of 12 December 2026<br>
+  A lot of changes for the kernel 7.3.x, follow the instruction.
+  
 - Upgraded to Linux Kernel 7.2.6 as of 23 September 2026<br>
   Nothing changed in the process and follow the instruction for Kernel 6.19.x Update
   
@@ -24,24 +27,98 @@ The information below is with followings conditions:
 ## Current Status:
 - Battery: Working
 - Bluetooth: Working
-- Graphic Card: Working
-- Keyboard & Touchpad: Working
+- Graphic Card: Working (mod: native resolution 2560x1600 is working now)
+- Keyboard & Touchpad: Working (mod: touchpad feature: disable-while-typing is working now)
 - NVME SSD: Working
-- Screen: Working
 - System Management Controller: Working
 - Thunderbolt: Working
 - USB: Working
 - Audio Input & Output: Working (Additional patch required)
-- FaceTimeHD Camera: Working (Additional patch required)
-- Touch Bar: Working (Additional patch required)
-- Sleep and Suspend: Working (Additional setup required)
-- WiFi: Working (Additional setup required)
+- WiFi: Working (Additional setup req uired)
+- Touch Bar, Touch ID and FacetimeHD: Working (Additional patch required)
 
-#### Not Working:
-- Hibernation (still no time to experiment this feature)
-- Touch ID
+### For Linux Kernel 7.3.x:
 
-### Notes: For Linux Kernel 6.19 and Kernel 7.x.x
+#### i915 Graphic Card and Native Display Resolution.
+
+The native display resolution for macbook pro 13,2 is 2560x1600, but the probe detected as 2880x1800. If you are fans of linux terminal (frame buffer terminal), you know the problem. Here is the solution:
+1. download custom edid firmware and place it to: ```/usr/lib/firmware/edid``` as root (make directory, if it is not exist). you can download the file from here
+2. add to your boot manager a kernel command line
+   systemd-boot ```options drm.edid_firmware=eDP-1:edid/eDP-1_2560x1600@60-only.bin```
+   GRUB ```GRUB_CMD_LINE=drm.edid_firmware=eDP-1:edid/eDP-1_2560x1600@60-only.bin```
+3. create udev rules in ```/etc/udev/rules.d/99-i915-quirks.rules```
+
+   ```ACTION=="add", SUBSYSTEM=="graphics", KERNEL=="fb0", ATTR{name}=="i915drmfb", RUN+="/usr/bin/fbset -fb /dev/fb0 --all -g 2560 1600 2560 1600 32"```
+
+
+#### APPLE SPI Keyboard and Touchpad
+
+disable-while-typing is not working, the reason is T1 virtual USB bridge causes the built-in touchpad to be classified as external, making libinput’s disable-while-typing feature
+unavailable. This is the work around for macbook pro 13,2:
+Create udev rules in ```/etc/udev/rules.d/99-touchpad-quirks.rules```
+
+```
+ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", \
+ENV{ID_INPUT_TOUCHPAD}=="1", ENV{ID_VENDOR_ID}=="06cb", ENV{ID_MODEL_ID}=="0557", \
+DEVPATH=="*/spi2/*", \
+ENV{ID_INTEGRATION}="internal", ENV{ID_INPUT_TOUCHPAD_INTEGRATION}="internal"
+```
+
+For other T1 macbook pro replace below parameters by running a command ```cat /proc/bus/input/devices``` and look for APPLE SPI TOUCHPAD.
+- ID_VENDOR_ID look for Vendor=
+- ID_MODEL_ID look for Product=
+- DEVPATH look for Sysfs=
+
+After that, verify and reload:
+```
+sudo udevadm verify /etc/udev/rules.d/99-apple-t2-internal-touchpad.rules
+sudo udevadm control --reload-rules
+```
+
+Refresh the device, then log out or reboot.
+replace "N" in eventN with the number in Sysfs= ..../input5 (N=5)
+```
+sudo udevadm trigger --action=change /sys/class/input/eventN
+sudo udevadm settle --timeout=10
+udevadm info --query=property /sys/class/input/eventN
+```
+Note:
+Touchpad-jumping-cursor is still a bug in libinput
+
+
+#### WIFI BCM43602
+
+Things to solve the problem for authentication failure (4WAY-HANDSHAKE with PSK), regulatory domain, weak signal and 5Ghz feature.
+Here are the solution:
+1. install wireless-regdb package then edit ```/etc/conf.d/wireless-regdom``` uncomment the "#" to the country you are living. ```COUNTRY=US```
+
+2. Add a configuration file in ```/etc/modprobe.d/brcmfmac.conf```
+```
+options cfg80211 ieee80211_regdom=US
+options brcmfmac feature_disable=0x8200
+```
+
+3. login to your macos, check and remember your wifi MAC ADDRESS number.
+download the NVRAM file brcmfmac43602.txt from here, then edit the ```macaddr``` parameter to suit your wifi mac address then place it to ```/usr/lib/firmware/brcm/```
+
+After all are done, do this:
+```
+sudo rmmod brcmfmac_wcc brcmfmac
+sudo modprobe brcmfmac feature_disable=0x82000
+sudo systemctl restart NetworkManager
+```
+or reboot
+Note: wpa_supplicant is the backend of NetworkManager.
+
+
+### Touchbar, TouchID and FacetimeHD video
+Follow this link for the solution: https://github.com/standardagents/t1bridge
+
+#### Suspend and Hibernate.
+it works !!
+coming soon
+
+### Notes: For Linux Kernel up to 7.2.x
 <i>For Users with Linux Kernel below 6.19, you can skip this section.</i><br>
 If you are firstimer or you are upgrading to Linux Kernel 6.19, some quirks need to be addressed.<br>
 The Linux Kernel 6.19.xx comes directly with support of T2, so there are 2 kernel moduless loaded automatically by boot process. We need to disable these 2 kernel modules by adding a configuration file on /etc/modprobe.d<br>
