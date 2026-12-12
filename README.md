@@ -44,11 +44,17 @@ The information below is with followings conditions:
 The native display resolution for macbook pro 13,2 is 2560x1600, but the probe detected as 2880x1800. If you are fans of linux terminal (frame buffer terminal), you know the problem. Here is the solution:
 1. download custom edid firmware and place it to: ```/usr/lib/firmware/edid``` as root (make directory, if it is not exist). you can download the file from here
 2. add to your boot manager a kernel command line
-   systemd-boot ```options drm.edid_firmware=eDP-1:edid/eDP-1_2560x1600@60-only.bin```
-   GRUB ```GRUB_CMD_LINE=drm.edid_firmware=eDP-1:edid/eDP-1_2560x1600@60-only.bin```
-3. create udev rules in ```/etc/udev/rules.d/99-i915-quirks.rules```
-
-   ```ACTION=="add", SUBSYSTEM=="graphics", KERNEL=="fb0", ATTR{name}=="i915drmfb", RUN+="/usr/bin/fbset -fb /dev/fb0 --all -g 2560 1600 2560 1600 32"```
+   systemd-boot
+   ```options drm.edid_firmware=eDP-1:edid/eDP-1_2560x1600@60-only.bin
+   ```
+   GRUB
+   ```
+   GRUB_CMD_LINE=drm.edid_firmware=eDP-1:edid/eDP-1_2560x1600@60-only.bin
+   ```
+4. create udev rules in ```/etc/udev/rules.d/99-i915-quirks.rules```
+   ```
+   ACTION=="add", SUBSYSTEM=="graphics", KERNEL=="fb0", ATTR{name}=="i915drmfb", RUN+="/usr/bin/fbset -fb /dev/fb0 --all -g 2560 1600 2560 1600 32"
+   ```
 
 
 #### APPLE SPI Keyboard and Touchpad
