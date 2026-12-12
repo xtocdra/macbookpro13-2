@@ -1,4 +1,4 @@
-# Linux on MacBook Pro late 2016 with Touch Bar (model 13,2) T1 Chips QUIRKS
+# Linux on MacBook Pro late 2016 with Touchbar (model 13,2) T1 Chips QUIRKS
 
 - upgraded to Linux Kernel 7.3.8 as of 12 December 2026<br>
   A lot of changes for the kernel 7.3.x, follow the instruction.
